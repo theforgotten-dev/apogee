@@ -447,4 +447,5 @@
 // or host tool never matches. It reads a result Execute already returned and refuses nothing.
 //
 // And doc.go this map.
+// python_guard.go validates Python syntax before writing file contents.
 package tools

@@ -112,6 +112,12 @@ func (t *EditExistingFile) Execute(ctx context.Context, call domain.ToolCall) (d
 	resolved := target.note()
 
 	if isPatchContent(args.Content) {
+		lines := strings.Split(strings.TrimSpace(args.Content), "\n")
+		last := strings.TrimSpace(lines[len(lines)-1])
+		if !strings.EqualFold(last, "*** End Patch") {
+			return errorResult(call.ID, "incomplete patch: missing End Patch marker"), nil
+		}
+
 		hunks := parsePatchHunks(args.Content)
 		if len(hunks) == 0 {
 			return errorResult(call.ID, "patch contained no hunks"), nil

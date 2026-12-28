@@ -274,6 +274,9 @@ func (t writeTarget) landWith(readPre func() ([]byte, error), data []byte, perm 
 	if err := t.refuseVirtual(); err != nil {
 		return err
 	}
+	if err := validatePythonWrite(t.input, data); err != nil {
+		return err
+	}
 	pre := t.capturePreImage(readPre)
 	if err := t.scope.fence.WriteFile(t.input, data, perm); err != nil {
 		return err
