@@ -500,6 +500,9 @@ func NewClient(baseURL, model string, opts ...Option) *Client {
 // options, so the codec sees the final API prefix and chat path: the request path is the
 // prefix joined to the wire's standard path, unless WithChatPath replaced the chat path.
 func (c *Client) selectCodec() (Wire, wireCodec) {
+	if c.wire == WireOllama {
+		return WireOllama, &ollamaCodec{client: c}
+	}
 	if c.wire == WireAnthropic {
 		return WireAnthropic, &anthropicCodec{client: c, messagesPath: c.apiPath(anthropicMessagesSuffix)}
 	}

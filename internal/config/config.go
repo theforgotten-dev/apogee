@@ -2495,14 +2495,33 @@ func ValidateServers(servers []ServerEntry) error {
 		if dialect := s.EffortDialect; dialect != "" && !isKnownEffortDialect(dialect) {
 			return fmt.Errorf("apogee: servers: entry %d (%q): effort-dialect: %q is not a dialect — "+
 				"want auto to read the wire off what this server advertises, kwargs, reasoning or "+
-				"openai to force one of the three, or off to send no thinking effort at all; or "+
+				"openai or ollama to force a dialect, or off to send no thinking effort at all; or "+
 				"remove the key, which is auto", i+1, s.Name, dialect)
 		}
 		if wire := s.Wire; wire != "" && !isKnownWire(wire) {
 			return fmt.Errorf("apogee: servers: entry %d (%q): wire: %q is not a wire — want openai for "+
-				"the chat-completions wire or anthropic for the Messages wire; or remove the key, which "+
+				"the chat-completions wire, anthropic for the Messages wire, or ollama for native chat; or remove the key, which "+
 				"is openai", i+1, s.Name, wire)
 		}
+
+		if s.Wire == "ollama" {
+			switch s.EffortDialect {
+			case "", "auto", "ollama", "off":
+			default:
+				return fmt.Errorf(
+					"apogee: servers: entry %d (%q): wire: ollama requires effort-dialect auto, ollama or off",
+					i+1, s.Name,
+				)
+			}
+		}
+
+		if s.Wire != "ollama" && s.EffortDialect == "ollama" {
+			return fmt.Errorf(
+				"apogee: servers: entry %d (%q): effort-dialect ollama requires wire: ollama",
+				i+1, s.Name,
+			)
+		}
+
 		if s.Wire == "anthropic" && s.EffortDialect != "" {
 			return fmt.Errorf("apogee: servers: entry %d (%q): effort-dialect: %q — wire: anthropic sets "+
 				"the effort spelling itself — drop effort-dialect", i+1, s.Name, s.EffortDialect)
@@ -2560,14 +2579,14 @@ func validateAPIPrefix(prefix string) error {
 	return nil
 }
 
-// isKnownWire reports whether name is one of the two words an entry's `wire:` may take (ADR 0078):
+// isKnownWire reports whether name is one of the three words an entry's `wire:` may take (ADR 0078):
 // `openai`, the chat-completions wire every server spoke before the key existed, and `anthropic`,
-// the Messages wire. The empty value is `openai` spelled by omission and is answered by the caller,
+// the Messages wire, and `ollama`, the native chat wire. The empty value is `openai` spelled by omission and is answered by the caller,
 // so it is not one of the names here; the words are matched exactly, as the effort dialect's are
 // (isKnownEffortDialect).
 func isKnownWire(name string) bool {
 	switch name {
-	case "openai", "anthropic":
+	case "openai", "anthropic", "ollama":
 		return true
 	default:
 		return false
@@ -2582,7 +2601,7 @@ func isKnownWire(name string) bool {
 // look different from meaning the same thing.
 func isKnownEffortDialect(name string) bool {
 	switch name {
-	case "auto", "kwargs", "reasoning", "openai", "off":
+	case "auto", "kwargs", "reasoning", "openai", "ollama", "off":
 		return true
 	default:
 		return false

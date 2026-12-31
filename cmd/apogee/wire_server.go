@@ -272,7 +272,7 @@ func (h serverHost) Rebind(model string, contextWindow int, effortDialect domain
 func providerEffortDialect(d domain.EffortDialect) provider.EffortDialect {
 	switch d {
 	case domain.EffortDialectKwargs, domain.EffortDialectReasoning,
-		domain.EffortDialectOpenAI, domain.EffortDialectOff:
+		domain.EffortDialectOpenAI, domain.EffortDialectOllama, domain.EffortDialectOff:
 		return provider.EffortDialect(d)
 	default:
 		return provider.EffortDialectNone
@@ -285,7 +285,7 @@ func providerEffortDialect(d domain.EffortDialect) provider.EffortDialect {
 func domainEffortDialect(d provider.EffortDialect) domain.EffortDialect {
 	switch d {
 	case provider.EffortDialectKwargs, provider.EffortDialectReasoning,
-		provider.EffortDialectOpenAI, provider.EffortDialectOff:
+		provider.EffortDialectOpenAI, provider.EffortDialectOllama, provider.EffortDialectOff:
 		return domain.EffortDialect(d)
 	default:
 		return domain.EffortDialectNone

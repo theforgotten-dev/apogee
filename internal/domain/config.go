@@ -1330,6 +1330,8 @@ const (
 	EffortDialectReasoning EffortDialect = "reasoning"
 	// EffortDialectOpenAI is OpenAI's and Groq's: a top-level `reasoning_effort` string.
 	EffortDialectOpenAI EffortDialect = "openai"
+	// EffortDialectOllama uses the native boolean think field.
+	EffortDialectOllama EffortDialect = "ollama"
 	// EffortDialectOff is the absence of a dialect stated deliberately: this server takes no effort
 	// key at all, in any shape, however loudly the caller asks. Distinct from the zero value, which
 	// says only that nobody named one.
@@ -1344,7 +1346,7 @@ const (
 func (d EffortDialect) Valid() bool {
 	switch d {
 	case EffortDialectNone, EffortDialectKwargs, EffortDialectReasoning,
-		EffortDialectOpenAI, EffortDialectOff:
+		EffortDialectOpenAI, EffortDialectOllama, EffortDialectOff:
 		return true
 	default:
 		return false

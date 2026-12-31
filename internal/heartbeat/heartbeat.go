@@ -299,7 +299,7 @@ func effortSupportOf(support provider.EffortSupport) domain.EffortSupport {
 func effortDialectOf(dialect provider.EffortDialect) domain.EffortDialect {
 	switch dialect {
 	case provider.EffortDialectKwargs, provider.EffortDialectReasoning,
-		provider.EffortDialectOpenAI, provider.EffortDialectOff:
+		provider.EffortDialectOpenAI, provider.EffortDialectOllama, provider.EffortDialectOff:
 		return domain.EffortDialect(dialect)
 	default:
 		return domain.EffortDialectNone

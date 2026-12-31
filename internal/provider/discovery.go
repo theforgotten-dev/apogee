@@ -173,6 +173,10 @@ func (c *Client) Discover(ctx context.Context) (ModelInfo, error) {
 		return c.discoverAnthropic(ctx)
 	}
 
+	if c.wire == WireOllama {
+		return c.discoverOllama(ctx)
+	}
+
 	info, modelsTold, err := c.discoverModels(ctx)
 	if err != nil {
 		return ModelInfo{}, err
@@ -272,7 +276,7 @@ func forceEffortDialect(forced EffortDialect, detected EffortSupport) EffortSupp
 // without the key at all.
 func EffortDialectFor(name string) EffortDialect {
 	switch EffortDialect(name) {
-	case EffortDialectKwargs, EffortDialectReasoning, EffortDialectOpenAI, EffortDialectOff:
+	case EffortDialectKwargs, EffortDialectReasoning, EffortDialectOpenAI, EffortDialectOllama, EffortDialectOff:
 		return EffortDialect(name)
 	default:
 		return EffortDialectNone

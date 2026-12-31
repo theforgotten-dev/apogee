@@ -61,6 +61,7 @@ func (a *Agent) toProviderRequest(req *domain.Request) provider.Request {
 	}
 
 	return provider.Request{
+		ContextWindow:  a.cfg.Context.MaxContextTokens,
 		Model:          st.Model,
 		Messages:       messages,
 		Tools:          tools,
@@ -214,7 +215,7 @@ func toProviderEffort(e domain.ThinkingEffort) provider.Effort {
 func toProviderDialect(d domain.EffortDialect) provider.EffortDialect {
 	switch d {
 	case domain.EffortDialectKwargs, domain.EffortDialectReasoning,
-		domain.EffortDialectOpenAI, domain.EffortDialectOff:
+		domain.EffortDialectOpenAI, domain.EffortDialectOllama, domain.EffortDialectOff:
 		return provider.EffortDialect(d)
 	default:
 		return provider.EffortDialectNone
@@ -232,7 +233,7 @@ func toProviderDialect(d domain.EffortDialect) provider.EffortDialect {
 func toDomainDialect(d provider.EffortDialect) domain.EffortDialect {
 	switch d {
 	case provider.EffortDialectKwargs, provider.EffortDialectReasoning,
-		provider.EffortDialectOpenAI, provider.EffortDialectOff:
+		provider.EffortDialectOpenAI, provider.EffortDialectOllama, provider.EffortDialectOff:
 		return domain.EffortDialect(d)
 	default:
 		return domain.EffortDialectNone

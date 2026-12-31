@@ -76,6 +76,10 @@ type Sampling struct {
 // into the OpenAI chat-completions JSON body; the loop never sees net/http. Stream
 // selects the SSE path (Client.Stream) over the whole-response path (Client.Respond).
 type Request struct {
+	// ContextWindow is the bound context capacity in tokens.
+	// Zero leaves the upstream context configuration unchanged.
+	ContextWindow int
+
 	Model    string
 	Messages []Message
 	Tools    []ToolSpec
@@ -172,6 +176,9 @@ const (
 	// spelling collision — this is a FIELD of the request body, whereas llama.cpp reads a
 	// `reasoning_effort` ENTRY inside chat_template_kwargs; the two are not interchangeable.
 	EffortDialectOpenAI EffortDialect = "openai"
+
+	// EffortDialectOllama uses the native Ollama think field.
+	EffortDialectOllama EffortDialect = "ollama"
 	// EffortDialectOff is the absence of a dialect stated deliberately: this server takes no
 	// effort key at all, in any shape, however loudly the caller asks. It is what a server entry's
 	// `effort-dialect: off` forces (ADR 0060 decision 3) — the escape hatch for a server that
@@ -245,6 +252,8 @@ const (
 	// WireAnthropic is the Anthropic Messages protocol: POST /v1/messages, `x-api-key`,
 	// event-typed SSE.
 	WireAnthropic Wire = "anthropic"
+	// WireOllama is the native Ollama chat protocol.
+	WireOllama Wire = "ollama"
 )
 
 // WireFor maps a server entry's `wire:` value onto a Wire: "" and "openai" are WireOpenAI,
@@ -252,6 +261,9 @@ const (
 // config loader's enum is where a typo is refused, so the Client stays total and never
 // speaks a protocol it does not have.
 func WireFor(name string) Wire {
+	if Wire(name) == WireOllama {
+		return WireOllama
+	}
 	if Wire(name) == WireAnthropic {
 		return WireAnthropic
 	}

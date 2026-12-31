@@ -55,5 +55,10 @@
 //     building, message and tool-call translation, and whole-reply decode.
 //   - wire_anthropic_stream.go — the streaming half of anthropicCodec: the event-typed SSE
 //     parser that folds content blocks into Deltas.
+//   - wire_ollama.go — native Ollama request encoding and tool message translation.
+//   - wire_ollama_json.go — native Ollama request and response JSON contracts.
+//   - wire_ollama_response.go — bounded whole-reply decoding and integrity checks.
+//   - wire_ollama_stream.go — native NDJSON parsing with strict completion checks.
+//   - discovery_ollama.go — native Ollama model discovery, runtime context and thinking capabilities.
 //   - doc.go — this map.
 package provider
